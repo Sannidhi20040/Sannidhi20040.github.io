@@ -193,6 +193,50 @@
           <a class="btn btn-ghost" href="https://github.com/Sannidhi20040/GPU_kernel_p">Code, tests and benchmarks on GitHub</a>
         </p>
       </article>
+
+      <article class="feature">
+        <h3>PCB Defect Detection</h3>
+        <p class="tags">YOLOv8s · Ultralytics · PKU PCB dataset · Board-held-out evaluation</p>
+
+        <p>A YOLOv8s model that finds and classifies six kinds of defects on photos of bare printed circuit boards. On two boards it never saw during training, it reaches mAP50 0.902 (mAP50-95 0.417).</p>
+
+        <h4>Auditing version 1</h4>
+        <p>My first version reported results that meant nothing. When I audited it, I found two bugs. The label conversion never opened the XML annotations: it wrote one large box near the centre of every image and took the class from the folder name. The metric parser looked up column names with the wrong padding and silently returned zeros. Version 2 rebuilds the pipeline from the real annotations.</p>
+
+        <h4>How version 2 is evaluated</h4>
+        <ul class="points">
+          <li>The defects were added digitally to 10 physical boards, and each board appears in many images, so a random split would put the same board in training and test. I split by board instead: 7 for training, 1 for validation, 2 for testing.</li>
+          <li>Every choice (best epoch, tile merging, model selection, confidence threshold) was made on the validation board. The test boards were used once, at the end.</li>
+          <li>The defects are small: a median box covers about 0.07% of the image. So I compared training on whole boards at 1280 px (model A) with training on 640 px tiles at native resolution (model B).</li>
+        </ul>
+
+        <div class="table-wrap">
+          <table class="results">
+            <caption>Test boards (whole-board evaluation, NVIDIA T4)</caption>
+            <thead>
+              <tr><th scope="col">Model</th><th scope="col">mAP50</th><th scope="col">mAP50-95</th><th scope="col">ms / board</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">A (whole)</th><td>0.902</td><td>0.417</td><td>56</td></tr>
+              <tr><th scope="row">B (tiles)</th><td>0.900</td><td>0.377</td><td>300</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h4>What I found</h4>
+        <ul class="points">
+          <li>Tiling did not help. The two models tie on test mAP50, and model A draws tighter boxes and is about 5 times faster per board. Model A was selected on validation mAP50-95 (0.441 vs 0.392).</li>
+          <li>Tile-level scores overstate the tiled model. Its best validation mAP50-95 was 0.468 on tiles but 0.392 on whole boards after merging.</li>
+          <li>Neither model wins every class. Model A over-detects Spur (test precision 0.491), and model B is weak on Missing_hole (AP50 0.751).</li>
+          <li>The model finds defects reliably but outlines them loosely: mAP50 is about 0.9, mAP50-95 about 0.4.</li>
+        </ul>
+        <p class="small muted">Limitations: the defects are synthetic and come from only 10 source boards, so performance on real manufacturing defects is unknown. With one validation board and two test boards every number is noisy, and each configuration was trained with one seed. Dataset: Weibo Huang and Peng Wei, <a href="https://arxiv.org/abs/1901.08204">A PCB Dataset for Defects Detection and Classification</a>, arXiv:1901.08204, 2019.</p>
+
+        <p class="actions">
+          <a class="btn btn-ghost" href="https://github.com/Sannidhi20040/pcb-defect-detection">Code and results on GitHub</a>
+          <a class="btn btn-ghost" href="https://github.com/Sannidhi20040/pcb-defect-detection/releases/tag/v2.0">Model weights (v2.0)</a>
+        </p>
+      </article>
     </section>
 
     <section id="experience" aria-labelledby="experience-h">

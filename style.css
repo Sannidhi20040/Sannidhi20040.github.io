@@ -86,6 +86,17 @@ code {
 }
 
 .points li { margin-bottom: .5rem; }
+
+.table-wrap { overflow-x: auto; margin: 1.5rem 0; }
+.results { width: 100%; border-collapse: collapse; font-size: .9375rem; font-variant-numeric: tabular-nums; }
+.results caption { text-align: left; color: var(--muted); font-size: .875rem; margin-bottom: .5rem; }
+.results th, .results td { padding: .45rem .6rem; border-bottom: 1px solid var(--border); text-align: right; }
+.results th:first-child { text-align: left; }
+.results thead th { font-weight: 600; white-space: nowrap; }
+.results tbody th { font-weight: 500; white-space: nowrap; }
+@media (max-width: 480px) {
+  .results th, .results td { padding: .45rem .35rem; }
+}
 .actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.5rem; }
 
 /* Experience and project entries */
